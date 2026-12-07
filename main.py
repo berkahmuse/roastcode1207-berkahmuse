@@ -1,62 +1,44 @@
 #!/usr/bin/env python3
-"""One Line, No Mercy: roast this codebase in a single line.
+"""Roast entry: the circular-import hostage situation.
 
-The mess is the circular import everyone is afraid to touch: utils.py
-grew so central that it imports the application that imports it, so
-every refactor starts by negotiating with the dependency graph
-instead of changing code. Hostage negotiation is the honest name for
-that meeting, and every developer who has untangled one knows it.
-Revision: tightened the opening to "Our utils.py is so powerful" so
-the specific flaw lands in the first five words, with no filler.
+utils.py imports the app, the app imports utils.py, and nobody dares
+cut the knot. That specific mess is the whole joke.
 """
 
 import os
-from pathlib import Path
+import sys
 
-LINE = (
+ROAST = (
     "Our utils.py is so powerful it imports the app that imports it; "
     "every refactor begins as a hostage negotiation."
 )
-
-MIN_CHARS = 1
-MAX_CHARS = 180
+LIMIT = 180
 
 
-def check_gate(text: str) -> str:
-    """Return text unchanged when it passes the bounty gate."""
-    if text != text.strip():
-        raise ValueError("entry must not carry padding")
-    if "\n" in text or "\r" in text:
-        raise ValueError("entry must stay on one line")
-    if not MIN_CHARS <= len(text) <= MAX_CHARS:
-        raise ValueError(
-            "entry is %d chars, gate allows %d-%d"
-            % (len(text), MIN_CHARS, MAX_CHARS)
-        )
+def gate_ok(text):
+    problems = []
     if not text.strip():
-        raise ValueError("entry is only whitespace")
-    text.encode("utf-8")
-    return text
+        problems.append("blank")
+    if len(text) > LIMIT:
+        problems.append("over %d chars" % LIMIT)
+    if text.count("\n") or text.count("\r"):
+        problems.append("not one line")
+    if text != text.strip():
+        problems.append("padded")
+    text.encode("utf-8")  # gate wants UTF-8; this raises if it is not
+    return problems
 
 
-def output_path() -> Path:
-    """Resolve where entry.txt belongs for this run.
-
-    The harness reads /output/entry.txt; MAKEFUN_OUTPUT_DIR only lets a
-    local verifier rerun the same program into a scratch folder twice
-    and compare the bytes without touching the judged location.
-    """
+def emit(text):
     folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    return Path(folder) / "entry.txt"
-
-
-def main() -> None:
-    line = check_gate(LINE)
-    target = output_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(line + "\n", encoding="utf-8")
-    print("wrote %s (%d chars)" % (target, len(line)))
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(text + "\n")
+    return folder
 
 
 if __name__ == "__main__":
-    main()
+    bad = gate_ok(ROAST)
+    if bad:
+        sys.exit("gate failed: " + ", ".join(bad))
+    print("roast ready (%d chars) -> %s/entry.txt" % (len(ROAST), emit(ROAST)))
