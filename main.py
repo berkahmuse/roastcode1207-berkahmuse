@@ -6,14 +6,16 @@ grew so central that it imports the application that imports it, so
 every refactor starts by negotiating with the dependency graph
 instead of changing code. Hostage negotiation is the honest name for
 that meeting, and every developer who has untangled one knows it.
+Revision: tightened the opening to "Our utils.py is so powerful" so
+the specific flaw lands in the first five words, with no filler.
 """
 
 import os
 from pathlib import Path
 
 LINE = (
-    "We have a utils.py so powerful it imports the app that imports "
-    "it; every refactor begins as a hostage negotiation."
+    "Our utils.py is so powerful it imports the app that imports it; "
+    "every refactor begins as a hostage negotiation."
 )
 
 MIN_CHARS = 1

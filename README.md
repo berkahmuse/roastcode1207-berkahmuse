@@ -6,7 +6,7 @@
 
 Bounty: https://make.fun/c/u-makoyo-del-one-line-no-mercy-roast-your-codebase-2c9cc8a2
 
-One brutally honest roast line (114 characters): a utils.py so
+One brutally honest roast line (111 characters): our utils.py is so
 powerful it imports the app that imports it, so every refactor begins
 as a hostage negotiation.
 
